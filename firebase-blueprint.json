@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "AnimationProject": {
+      "title": "AnimationProject",
+      "description": "A 2D vector animation project containing layers, keyframes, vector shapes, tween settings, and stage visual filters.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project display title (1-80 characters)."
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Playback frame rate (1-60 fps)."
+        },
+        "totalFrames": {
+          "type": "integer",
+          "description": "Timeline length in frames (1-240)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "4:3", "1:1", "9:16"],
+          "description": "Stage canvas aspect ratio."
+        },
+        "backgroundColorHex": {
+          "type": "integer",
+          "description": "Stage background ARGB color packed as 64-bit integer."
+        },
+        "stageFilterType": {
+          "type": "string",
+          "enum": ["NONE", "FROST", "GLOW", "BLUR", "SEPIA", "NOIR", "CYBER", "THERMAL"],
+          "description": "Active post-processing stage filter."
+        },
+        "stageFilterIntensity": {
+          "type": "number",
+          "description": "Filter blend intensity from 0.0 to 1.0."
+        },
+        "layers": {
+          "type": "array",
+          "description": "Ordered list of vector animation layers (1-16) stored as native maps containing keyframes and shapes."
+        },
+        "dropShadowEnabled": {
+          "type": "boolean",
+          "description": "Whether vector shapes render a subtle stage drop shadow."
+        },
+        "onionSkinEnabled": {
+          "type": "boolean",
+          "description": "Whether onion skinning ghosts are shown in the studio editor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "fps",
+        "totalFrames",
+        "aspectRatio",
+        "backgroundColorHex",
+        "stageFilterType",
+        "stageFilterIntensity",
+        "layers",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/AnimationProject"
+      },
+      "description": "User-owned 2D vector animation projects isolated per authenticated UID."
+    }
+  }
+}

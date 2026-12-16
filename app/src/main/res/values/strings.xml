@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Venskiz</string>
+    <string name="studio_tagline">2D Vector Animation Studio</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="new_project">New Scene</string>
+    <string name="empty_projects_title">Your animation stage is ready</string>
+    <string name="empty_projects_subtitle">Create a blank vector scene or launch a sample project with keyframes, tweening, and filters.</string>
+    <string name="save_cloud">Save</string>
+    <string name="export_frame">Export PNG</string>
+    <string name="share_frame_title">Share Venskiz Frame</string>
+    <string name="share_html_title">Share Venskiz HTML5 Animation</string>
+</resources>

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.fps is int && data.fps >= 1 && data.fps <= 60 &&
+             data.totalFrames is int && data.totalFrames >= 1 && data.totalFrames <= 240 &&
+             data.aspectRatio is string && data.aspectRatio in ['16:9', '4:3', '1:1', '9:16'] &&
+             data.backgroundColorHex is int &&
+             data.stageFilterType is string && data.stageFilterType in ['NONE', 'FROST', 'GLOW', 'BLUR', 'SEPIA', 'NOIR', 'CYBER', 'THERMAL'] &&
+             data.stageFilterIntensity is number && data.stageFilterIntensity >= 0.0 && data.stageFilterIntensity <= 1.0 &&
+             data.layers is list && data.layers.size() >= 1 && data.layers.size() <= 16 && data.layers[0] is map &&
+             (!('dropShadowEnabled' in data) || data.dropShadowEnabled is bool) &&
+             (!('onionSkinEnabled' in data) || data.onionSkinEnabled is bool);
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'fps', 'totalFrames', 'aspectRatio', 'backgroundColorHex', 'stageFilterType', 'stageFilterIntensity', 'layers', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'fps', 'totalFrames', 'aspectRatio', 'backgroundColorHex', 'stageFilterType', 'stageFilterIntensity', 'layers', 'dropShadowEnabled', 'onionSkinEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'fps', 'totalFrames', 'aspectRatio', 'backgroundColorHex', 'stageFilterType', 'stageFilterIntensity', 'layers', 'dropShadowEnabled', 'onionSkinEnabled', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+  }
+}
