@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Venskiz — Downloads</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #13233b 0%, #0a0f18 60%);
+    color: #f1f5f9;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 720px;
+    background: #111927;
+    border: 1px solid #2b3d57;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: #0d1c2f;
+    border: 1px solid #38bdf8;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { margin: 4px 0 0; color: #94a3b8; font-size: 14px; }
+  .grid {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #0e1624;
+    border: 1px solid #24354d;
+  }
+  .item h2 { margin: 0; font-size: 16px; }
+  .item p { margin: 4px 0 0; font-size: 13px; color: #94a3b8; }
+  .btn {
+    text-decoration: none;
+    background: #38bdf8;
+    color: #07131f;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .btn.secondary {
+    background: #192436;
+    color: #e2e8f0;
+    border: 1px solid #2b3d57;
+  }
+  .note {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <path d="M6 52L22 26L33 44L44 22L58 52H6Z" fill="#1E3A5F"/>
+          <path d="M18 32L22 26L27 34L23 32L18 32Z" fill="#F8FAFC"/>
+          <path d="M39 32L44 22L50 34L44 30L39 32Z" fill="#FFFFFF"/>
+          <path d="M16 14L32 50L48 14" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Venskiz 2D Vector Studio</h1>
+        <p class="sub">Original 2D vector animation downloads (Android APK, HTML5 Stage, Windows Desktop)</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="item">
+        <div>
+          <h2>Android Studio App (<code>Venskiz.apk</code>)</h2>
+          <p>Full Jetpack Compose 2D vector editor with layers, keyframes, tweening, and filters.</p>
+        </div>
+        <a class="btn" href="./Venskiz.apk" download>Download .apk</a>
+      </div>
+
+      <div class="item">
+        <div>
+          <h2>Playable HTML5 Scene (<code>venskiz-alpine-bounce.html</code>)</h2>
+          <p>Self-contained browser 2D vector animation with scrubber, tweening, and GLOW/FROST filters.</p>
+        </div>
+        <a class="btn" href="./venskiz-alpine-bounce.html">Open .html</a>
+      </div>
+
+      <div class="item">
+        <div>
+          <h2>Windows Launcher (<code>Venskiz.exe</code>)</h2>
+          <p>Compiled automatically by GitHub Actions on <code>windows-latest</code> from <code>desktop-win/</code>.</p>
+        </div>
+        <a class="btn secondary" href="./Venskiz.exe" download>Download .exe</a>
+      </div>
+    </div>
+
+    <p class="note">
+      Note: <code>Venskiz.apk</code> and <code>venskiz-alpine-bounce.html</code> are bundled directly in this folder.
+      Push this repository to GitHub to run <code>.github/workflows/build-downloads.yml</code> and automatically compile <code>Venskiz.exe</code> into <code>download/</code> and GitHub Releases.
+    </p>
+  </main>
+</body>
+</html>

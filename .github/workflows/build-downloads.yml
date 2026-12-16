@@ -1,0 +1,107 @@
+name: Build Downloads (APK, EXE, HTML)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare debug keystore
+        run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Build Android APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk Venskiz.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: venskiz-apk
+          path: Venskiz.apk
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Windows Venskiz.exe
+        shell: cmd
+        run: |
+          C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe ^
+            /nologo ^
+            /target:winexe ^
+            /optimize+ ^
+            /reference:System.Windows.Forms.dll ^
+            /resource:download\venskiz-alpine-bounce.html,venskiz.html ^
+            /out:Venskiz.exe ^
+            desktop-win\VenskizLauncher.cs
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: venskiz-exe
+          path: Venskiz.exe
+
+  publish-downloads:
+    needs: [ build-android, build-windows ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts into download/
+        uses: actions/download-artifact@v4
+        with:
+          path: .ci-artifacts
+
+      - name: Place APK and EXE into download/
+        run: |
+          mkdir -p download
+          cp .ci-artifacts/venskiz-apk/Venskiz.apk download/Venskiz.apk
+          cp .ci-artifacts/venskiz-exe/Venskiz.exe download/Venskiz.exe
+          rm -rf .ci-artifacts
+
+      - name: Commit updated binaries to download/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add download/Venskiz.apk download/Venskiz.exe download/venskiz-alpine-bounce.html download/index.html
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update download builds (apk, exe, html) [skip ci]"
+            git push
+          fi
+
+      - name: Publish latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest download/Venskiz.apk download/Venskiz.exe download/venskiz-alpine-bounce.html --clobber
+          else
+            gh release create latest download/Venskiz.apk download/Venskiz.exe download/venskiz-alpine-bounce.html \
+              --title "Venskiz Latest Builds" \
+              --notes "Automated Venskiz builds: Android (.apk), Windows (.exe), and standalone HTML5 scene (.html)."
+          fi
